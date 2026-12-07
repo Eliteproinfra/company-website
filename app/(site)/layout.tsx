@@ -2,6 +2,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import EnquiryPopup from "@/components/layout/EnquiryPopup";
 import MetaPixel from "@/components/layout/MetaPixel";
+import GoogleTag from "@/components/layout/GoogleTag";
 import SiteScrollReset from "@/components/layout/SiteScrollReset";
 
 const siteDescription =
@@ -57,6 +58,7 @@ export default function SiteLayout({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <MetaPixel />
+      <GoogleTag />
       <SiteScrollReset />
       <a
         href="#main-content"
