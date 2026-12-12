@@ -2,30 +2,74 @@ import Link from "next/link";
 import { listProperties } from "@/lib/db/queries";
 import { deletePropertyAction } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
+import AdminSearch from "@/components/admin/AdminSearch";
+import {
+  PUBLISH_STATUS_OPTIONS,
+  distinctOptions,
+  matchesSearch,
+  matchesStatus,
+  readFilter,
+  readSearchQuery,
+} from "@/lib/admin-search";
 
 export const metadata = { title: "Properties" };
 
 export default async function AdminPropertiesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    deleted?: string;
+    error?: string;
+    q?: string;
+    category?: string;
+    location?: string;
+    status?: string;
+  }>;
 }) {
   const params = await searchParams;
+  const q = readSearchQuery(params.q);
 
-  let rows: Awaited<ReturnType<typeof listProperties>> = [];
+  let allRows: Awaited<ReturnType<typeof listProperties>> = [];
   let dbError: string | null = null;
   try {
-    rows = await listProperties({ includeUnpublished: true });
+    allRows = await listProperties({ includeUnpublished: true });
   } catch (error) {
     dbError = error instanceof Error ? error.message : "Database error";
   }
+
+  const categoryOptions = distinctOptions(allRows.map((row) => row.category));
+  const locationOptions = distinctOptions(allRows.map((row) => row.location));
+  const category = readFilter(params.category, categoryOptions);
+  const location = readFilter(params.location, locationOptions);
+  const status = readFilter(params.status, PUBLISH_STATUS_OPTIONS);
+  const filtering = Boolean(q || category || location || status);
+
+  const rows = allRows.filter(
+    (row) =>
+      (!category || (row.category ?? "").trim() === category) &&
+      (!location || (row.location ?? "").trim() === location) &&
+      matchesStatus(status, row.is_published) &&
+      matchesSearch(q, [
+        row.title,
+        row.slug,
+        row.category,
+        row.location,
+        row.price,
+        row.is_published ? "published" : "draft",
+      ])
+  );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-dark-black">Properties</h1>
-          <p className="mt-1 text-sm text-neutral-500">{rows.length} listing(s).</p>
+          <p className="mt-1 text-sm text-neutral-500">
+            {filtering
+              ? `${rows.length} of ${allRows.length} listing(s) match.`
+              : `${rows.length} listing(s).`}
+          </p>
         </div>
         <Link
           href="/admin/properties/new"
@@ -34,6 +78,16 @@ export default async function AdminPropertiesPage({
           Add property
         </Link>
       </div>
+
+      <AdminSearch
+        defaultValue={q}
+        placeholder="Search by title, category, location, price…"
+        filters={[
+          { name: "category", label: "All categories", options: categoryOptions, value: category },
+          { name: "location", label: "All locations", options: locationOptions, value: location },
+          { name: "status", label: "Any status", options: PUBLISH_STATUS_OPTIONS, value: status },
+        ]}
+      />
 
       <AdminNotice saved={params.saved} deleted={params.deleted} error={params.error ?? dbError} />
 
@@ -50,7 +104,13 @@ export default async function AdminPropertiesPage({
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100">
-            {rows.length === 0 ? (
+            {rows.length === 0 && filtering ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-10 text-center text-neutral-500">
+                  No properties match these filters.
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-neutral-500">
                   No properties yet. Run <code className="font-mono">npm run db:seed</code> to import

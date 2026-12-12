@@ -2,23 +2,45 @@ import Link from "next/link";
 import { listDevelopers } from "@/lib/db/queries";
 import { deleteDeveloperAction } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
+import AdminSearch from "@/components/admin/AdminSearch";
+import { matchesSearch, readFilter, readSearchQuery } from "@/lib/admin-search";
 
 export const metadata = { title: "Developers" };
+
+const USAGE_OPTIONS = [
+  { value: "used", label: "Used by a property" },
+  { value: "unused", label: "Not used yet" },
+] as const;
 
 export default async function AdminDevelopersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    deleted?: string;
+    error?: string;
+    q?: string;
+    usage?: string;
+  }>;
 }) {
   const params = await searchParams;
+  const q = readSearchQuery(params.q);
+  const usage = readFilter(params.usage, USAGE_OPTIONS);
+  const filtering = Boolean(q || usage);
 
-  let rows: Awaited<ReturnType<typeof listDevelopers>> = [];
+  let allRows: Awaited<ReturnType<typeof listDevelopers>> = [];
   let dbError: string | null = null;
   try {
-    rows = await listDevelopers();
+    allRows = await listDevelopers();
   } catch (error) {
     dbError = error instanceof Error ? error.message : "Database error";
   }
+
+  const rows = allRows.filter(
+    (row) =>
+      (!usage || (usage === "used" ? row.property_count > 0 : row.property_count === 0)) &&
+      matchesSearch(q, [row.name, row.experience, row.projects, row.delivered])
+  );
 
   return (
     <div className="space-y-6">
@@ -26,7 +48,7 @@ export default async function AdminDevelopersPage({
         <div>
           <h1 className="text-2xl font-bold text-dark-black">Developers</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            {rows.length} developer(s). Each one appears in the Developer drop-down when you add
+            {filtering ? `${rows.length} of ${allRows.length}` : rows.length} developer(s). Each one appears in the Developer drop-down when you add
             or edit a property.
           </p>
         </div>
@@ -37,6 +59,12 @@ export default async function AdminDevelopersPage({
           Add developer
         </Link>
       </div>
+
+      <AdminSearch
+        defaultValue={q}
+        placeholder="Search developers…"
+        filters={[{ name: "usage", label: "Any usage", options: USAGE_OPTIONS, value: usage }]}
+      />
 
       <AdminNotice saved={params.saved} deleted={params.deleted} error={params.error ?? dbError} />
 
@@ -56,7 +84,9 @@ export default async function AdminDevelopersPage({
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-neutral-500">
-                  No developers yet. Add one, and it becomes selectable on every property.
+                  {filtering
+                    ? "No developers match these filters."
+                    : "No developers yet. Add one, and it becomes selectable on every property."}
                 </td>
               </tr>
             ) : (

@@ -3,6 +3,14 @@ import { listTeamMembers } from "@/lib/db/queries";
 import { deleteTeamMemberAction } from "./actions";
 import { DEPARTMENTS, DEPARTMENT_BASE, DEPARTMENT_LABEL, normalizeDepartment } from "./departments";
 import AdminNotice from "@/components/admin/AdminNotice";
+import AdminSearch from "@/components/admin/AdminSearch";
+import { matchesSearch, matchesStatus, readFilter, readSearchQuery } from "@/lib/admin-search";
+
+// This page labels unpublished members "Hidden", not "Draft".
+const STATUS_OPTIONS = [
+  { value: "published", label: "Published" },
+  { value: "draft", label: "Hidden" },
+] as const;
 
 export const metadata = { title: "Our Management" };
 
@@ -14,18 +22,29 @@ export default async function AdminTeamPage({
     saved?: string;
     deleted?: string;
     error?: string;
+    q?: string;
+    status?: string;
   }>;
 }) {
   const params = await searchParams;
   const department = normalizeDepartment(params.department);
+  const q = readSearchQuery(params.q);
+  const status = readFilter(params.status, STATUS_OPTIONS);
+  const filtering = Boolean(q || status);
 
-  let rows: Awaited<ReturnType<typeof listTeamMembers>> = [];
+  let allRows: Awaited<ReturnType<typeof listTeamMembers>> = [];
   let dbError: string | null = null;
   try {
-    rows = await listTeamMembers(department, { includeUnpublished: true });
+    allRows = await listTeamMembers(department, { includeUnpublished: true });
   } catch (error) {
     dbError = error instanceof Error ? error.message : "Database error";
   }
+
+  const rows = allRows.filter(
+    (row) =>
+      matchesStatus(status, row.is_published) &&
+      matchesSearch(q, [row.name, row.title, row.experience, row.email, row.phone])
+  );
 
   return (
     <div className="space-y-6">
@@ -33,7 +52,7 @@ export default async function AdminTeamPage({
         <div>
           <h1 className="text-2xl font-bold text-dark-black">{DEPARTMENT_LABEL[department]}</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            {rows.length} member(s) on{" "}
+            {filtering ? `${rows.length} of ${allRows.length}` : rows.length} member(s) on{" "}
             <Link
               href={DEPARTMENT_BASE[department]}
               className="font-semibold text-primary-gold hover:underline"
@@ -66,6 +85,14 @@ export default async function AdminTeamPage({
         ))}
       </div>
 
+      <AdminSearch
+        key={department}
+        defaultValue={q}
+        placeholder="Search by name, title, email, phone…"
+        keep={{ department }}
+        filters={[{ name: "status", label: "Any status", options: STATUS_OPTIONS, value: status }]}
+      />
+
       <AdminNotice saved={params.saved} deleted={params.deleted} error={params.error ?? dbError} />
 
       <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
@@ -81,7 +108,13 @@ export default async function AdminTeamPage({
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100">
-            {rows.length === 0 ? (
+            {rows.length === 0 && filtering ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-10 text-center text-neutral-500">
+                  Nobody matches these filters.
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center text-neutral-500">
                   Nobody here yet. Run <code className="font-mono">npm run db:seed</code> to import

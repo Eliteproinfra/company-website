@@ -861,25 +861,78 @@ export const ENQUIRIES_PER_PAGE = 25;
  * migration at the end of schema.sql for why the older composite index could
  * not do it.
  */
-export async function listEnquiries(options: { limit?: number; offset?: number } = {}) {
+export async function listEnquiries(options: EnquiryFilters & { limit?: number; offset?: number } = {}) {
   // MySQL will not accept a bound parameter for LIMIT/OFFSET in a prepared
   // statement, so both are clamped to safe integers and interpolated. Never
   // pass raw input: these two Math.trunc calls are the only thing between a
   // query string and the SQL text.
   const safeLimit = Math.min(Math.max(Math.trunc(Number(options.limit) || ENQUIRIES_PER_PAGE), 1), 200);
   const safeOffset = Math.min(Math.max(Math.trunc(Number(options.offset) || 0), 0), 100_000);
+  const filter = enquiryFilter(options);
 
   return query<EnquiryRow>(
     `SELECT id, source, name, email, phone, message, extra, is_read, created_at
-       FROM enquiries ORDER BY created_at DESC, id DESC
-      LIMIT ${safeLimit} OFFSET ${safeOffset}`
+       FROM enquiries ${filter.where} ORDER BY created_at DESC, id DESC
+      LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+    filter.params
   );
 }
 
+export type EnquiryFilters = {
+  /** Free text: every word must appear somewhere in the lead. */
+  search?: string;
+  /** "read" / "unread"; anything else means both. */
+  read?: string;
+  /** Exact `source` value, e.g. the form name; "" means every source. */
+  source?: string;
+};
+
+/**
+ * WHERE clause for the inbox filters. Every value travels as a bound
+ * parameter. Search words have the LIKE wildcards in them escaped, so "100%"
+ * searches for a literal percent, and are capped at 8 to keep the clause
+ * bounded.
+ */
+function enquiryFilter(filters: EnquiryFilters): { where: string; params: string[] } {
+  const clauses: string[] = [];
+  const params: string[] = [];
+
+  if (filters.read === "read") clauses.push("is_read = 1");
+  if (filters.read === "unread") clauses.push("is_read = 0");
+
+  if (filters.source) {
+    clauses.push("source = ?");
+    params.push(filters.source);
+  }
+
+  const terms = (filters.search ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  const haystack =
+    "LOWER(CONCAT_WS(' ', name, email, phone, source, message, CAST(extra AS CHAR)))";
+  for (const term of terms) {
+    // Backslash is MySQL's default LIKE escape character, which this relies on.
+    clauses.push(`${haystack} LIKE ?`);
+    params.push(`%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+  }
+
+  return { where: clauses.length ? `WHERE ${clauses.join(" AND ")}` : "", params };
+}
+
+/** Every distinct non-empty `source`, for the inbox's Source filter. */
+export async function listEnquirySources(): Promise<string[]> {
+  const rows = await query<{ source: string }>(
+    "SELECT DISTINCT source FROM enquiries WHERE source <> '' ORDER BY source"
+  );
+  return rows.map((row) => row.source);
+}
+
 /** Totals for the inbox header and the pager. One round trip, not two. */
-export async function countEnquiries(): Promise<{ total: number; unread: number }> {
+export async function countEnquiries(
+  filters: EnquiryFilters = {}
+): Promise<{ total: number; unread: number }> {
+  const filter = enquiryFilter(filters);
   const row = await queryOne<{ total: number; unread: number }>(
-    "SELECT COUNT(*) AS total, SUM(is_read = 0) AS unread FROM enquiries"
+    `SELECT COUNT(*) AS total, SUM(is_read = 0) AS unread FROM enquiries ${filter.where}`,
+    filter.params
   );
   return {
     total: Number(row?.total ?? 0),

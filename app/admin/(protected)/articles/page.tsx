@@ -3,31 +3,77 @@ import { listArticles } from "@/lib/db/queries";
 import { deleteArticleAction } from "./actions";
 import { KINDS, KIND_BASE, KIND_LABEL, normalizeKind } from "./kinds";
 import AdminNotice from "@/components/admin/AdminNotice";
+import AdminSearch from "@/components/admin/AdminSearch";
+import {
+  PUBLISH_STATUS_OPTIONS,
+  distinctOptions,
+  matchesSearch,
+  matchesStatus,
+  readFilter,
+  readSearchQuery,
+} from "@/lib/admin-search";
+
+/** "2024" from a DATE column, whether the driver hands back a Date or a string. */
+function yearOf(value: unknown): string {
+  if (!value) return "";
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? "" : String(value.getFullYear());
+  return /^(\d{4})/.exec(String(value))?.[1] ?? "";
+}
 
 export const metadata = { title: "Articles" };
 
 export default async function AdminArticlesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string; saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{
+    kind?: string;
+    saved?: string;
+    deleted?: string;
+    error?: string;
+    q?: string;
+    status?: string;
+    year?: string;
+  }>;
 }) {
   const params = await searchParams;
   const kind = normalizeKind(params.kind);
+  const q = readSearchQuery(params.q);
 
-  let rows: Awaited<ReturnType<typeof listArticles>> = [];
+  let allRows: Awaited<ReturnType<typeof listArticles>> = [];
   let dbError: string | null = null;
   try {
-    rows = await listArticles(kind, { includeUnpublished: true });
+    allRows = await listArticles(kind, { includeUnpublished: true });
   } catch (error) {
     dbError = error instanceof Error ? error.message : "Database error";
   }
+
+  // Newest year first: that is the one people usually want.
+  const yearOptions = distinctOptions(allRows.map((row) => yearOf(row.published_on))).reverse();
+  const status = readFilter(params.status, PUBLISH_STATUS_OPTIONS);
+  const year = readFilter(params.year, yearOptions);
+  const filtering = Boolean(q || status || year);
+
+  const rows = allRows.filter((row) =>
+    matchesStatus(status, row.is_published) &&
+    (!year || yearOf(row.published_on) === year) &&
+    matchesSearch(q, [
+      row.title,
+      row.slug,
+      row.published_on ? String(row.published_on) : null,
+      row.is_published ? "published" : "draft",
+    ])
+  );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-dark-black">{KIND_LABEL[kind]}</h1>
-          <p className="mt-1 text-sm text-neutral-500">{rows.length} item(s).</p>
+          <p className="mt-1 text-sm text-neutral-500">
+            {filtering
+              ? `${rows.length} of ${allRows.length} item(s) match.`
+              : `${rows.length} item(s).`}
+          </p>
         </div>
         <Link
           href={`/admin/articles/new?kind=${kind}`}
@@ -53,6 +99,18 @@ export default async function AdminArticlesPage({
         ))}
       </div>
 
+      {/* Keyed on kind so switching section starts with an empty box. */}
+      <AdminSearch
+        key={kind}
+        defaultValue={q}
+        placeholder={`Search ${KIND_LABEL[kind]}…`}
+        keep={{ kind }}
+        filters={[
+          { name: "status", label: "Any status", options: PUBLISH_STATUS_OPTIONS, value: status },
+          { name: "year", label: "Any year", options: yearOptions, value: year },
+        ]}
+      />
+
       <AdminNotice saved={params.saved} deleted={params.deleted} error={params.error ?? dbError} />
 
       <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
@@ -66,7 +124,13 @@ export default async function AdminArticlesPage({
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100">
-            {rows.length === 0 ? (
+            {rows.length === 0 && filtering ? (
+              <tr>
+                <td colSpan={4} className="px-4 py-10 text-center text-neutral-500">
+                  Nothing matches these filters.
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={4} className="px-4 py-10 text-center text-neutral-500">
                   Nothing here yet. Run <code className="font-mono">npm run db:seed</code> to import

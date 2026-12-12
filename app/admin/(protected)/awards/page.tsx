@@ -6,17 +6,33 @@ import {
   updateAwardAction,
 } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
+import AdminSearch from "@/components/admin/AdminSearch";
+import { matchesSearch, matchesStatus, readFilter, readSearchQuery } from "@/lib/admin-search";
 import { ImageField } from "@/components/admin/ImageField";
 import { adminInputClass, TextField } from "@/components/admin/FormField";
 
 export const metadata = { title: "Awards" };
 
+const STATUS_OPTIONS = [
+  { value: "published", label: "Published" },
+  { value: "draft", label: "Hidden" },
+] as const;
+
 export default async function AdminAwardsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    deleted?: string;
+    error?: string;
+    q?: string;
+    status?: string;
+  }>;
 }) {
   const params = await searchParams;
+  const q = readSearchQuery(params.q);
+  const status = readFilter(params.status, STATUS_OPTIONS);
+  const filtering = Boolean(q || status);
 
   let rows: Awaited<ReturnType<typeof listAwards>> = [];
   let dbError: string | null = null;
@@ -27,6 +43,16 @@ export default async function AdminAwardsPage({
   }
 
   const hidden = rows.filter((row) => !row.is_published).length;
+
+  // Filtered with each card's index in the full gallery kept alongside, so the
+  // #position and the ↑ ↓ limits still describe the real order on /awards.
+  const visible = rows
+    .map((row, index) => ({ row, index }))
+    .filter(
+      ({ row }) =>
+        matchesStatus(status, row.is_published) &&
+        matchesSearch(q, [row.caption, row.image, row.is_published ? "published" : "hidden"])
+    );
 
   return (
     <div className="space-y-6">
@@ -75,13 +101,30 @@ export default async function AdminAwardsPage({
         </form>
       </section>
 
-      {rows.length === 0 ? (
+      {rows.length > 0 ? (
+        <div className="space-y-2">
+          <AdminSearch
+            defaultValue={q}
+            placeholder="Search awards by caption…"
+            filters={[
+              { name: "status", label: "Any status", options: STATUS_OPTIONS, value: status },
+            ]}
+          />
+          {filtering ? (
+            <p className="text-sm text-neutral-500">
+              {visible.length} of {rows.length} match.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {rows.length === 0 || visible.length === 0 ? (
         <p className="rounded-xl border border-neutral-200 bg-white px-4 py-10 text-center text-sm text-neutral-500">
-          No awards yet.
+          {rows.length === 0 ? "No awards yet." : "No awards match these filters."}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map((row, index) => {
+          {visible.map(({ row, index }) => {
             // The position shown is this row's place in the gallery, counted
             // here rather than read from sort_order: several rows commonly
             // share a sort_order (everything added through the form above

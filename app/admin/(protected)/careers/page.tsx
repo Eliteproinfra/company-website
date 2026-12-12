@@ -2,6 +2,15 @@ import Link from "next/link";
 import { listJobs } from "@/lib/db/queries";
 import { deleteJobAction, setJobVisibilityAction } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
+import AdminSearch from "@/components/admin/AdminSearch";
+import {
+  PUBLISH_STATUS_OPTIONS,
+  distinctOptions,
+  matchesSearch,
+  matchesStatus,
+  readFilter,
+  readSearchQuery,
+} from "@/lib/admin-search";
 
 export const metadata = { title: "Careers" };
 
@@ -15,24 +24,58 @@ export const metadata = { title: "Careers" };
 export default async function AdminCareersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    deleted?: string;
+    error?: string;
+    q?: string;
+    department?: string;
+    location?: string;
+    status?: string;
+  }>;
 }) {
   const params = await searchParams;
+  const q = readSearchQuery(params.q);
 
-  let rows: Awaited<ReturnType<typeof listJobs>> = [];
+  let allRows: Awaited<ReturnType<typeof listJobs>> = [];
   let dbError: string | null = null;
   try {
-    rows = await listJobs({ includeUnpublished: true });
+    allRows = await listJobs({ includeUnpublished: true });
   } catch (error) {
     dbError = error instanceof Error ? error.message : "Database error";
   }
+
+  const departmentOptions = distinctOptions(allRows.map((row) => row.department));
+  const locationOptions = distinctOptions(allRows.map((row) => row.location));
+  const department = readFilter(params.department, departmentOptions);
+  const location = readFilter(params.location, locationOptions);
+  const status = readFilter(params.status, PUBLISH_STATUS_OPTIONS);
+  const filtering = Boolean(q || department || location || status);
+
+  const rows = allRows.filter((row) =>
+    (!department || (row.department ?? "").trim() === department) &&
+    (!location || (row.location ?? "").trim() === location) &&
+    matchesStatus(status, row.is_published) &&
+    matchesSearch(q, [
+      row.title,
+      row.department,
+      row.location,
+      row.type,
+      row.experience,
+      row.is_published ? "published" : "draft",
+    ])
+  );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-dark-black">Careers</h1>
-          <p className="mt-1 text-sm text-neutral-500">{rows.length} job listing(s).</p>
+          <p className="mt-1 text-sm text-neutral-500">
+            {filtering
+              ? `${rows.length} of ${allRows.length} job listing(s) match.`
+              : `${rows.length} job listing(s).`}
+          </p>
         </div>
         <Link
           href="/admin/careers/new"
@@ -42,11 +85,26 @@ export default async function AdminCareersPage({
         </Link>
       </div>
 
+      <AdminSearch
+        defaultValue={q}
+        placeholder="Search by title, department, location…"
+        filters={[
+          {
+            name: "department",
+            label: "All departments",
+            options: departmentOptions,
+            value: department,
+          },
+          { name: "location", label: "All locations", options: locationOptions, value: location },
+          { name: "status", label: "Any status", options: PUBLISH_STATUS_OPTIONS, value: status },
+        ]}
+      />
+
       <AdminNotice saved={params.saved} deleted={params.deleted} error={params.error ?? dbError} />
 
       {rows.length === 0 ? (
         <p className="rounded-xl border border-neutral-200 bg-white px-4 py-10 text-center text-sm text-neutral-500">
-          No job listings yet.
+          {filtering ? "No job listings match these filters." : "No job listings yet."}
         </p>
       ) : (
         <div className="space-y-3">

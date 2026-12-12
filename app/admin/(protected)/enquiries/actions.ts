@@ -20,7 +20,20 @@ async function requireUser() {
  */
 function pageQuery(formData: FormData): string {
   const page = Math.trunc(Number(String(formData.get("page") ?? "")));
-  return Number.isFinite(page) && page > 1 ? `&page=${page}` : "";
+  const query = new URLSearchParams();
+  // The active search, if any, so the redirect stays inside the results.
+  // URLSearchParams encodes it, so it cannot break out of the query string.
+  const q = String(formData.get("q") ?? "").trim().slice(0, 100);
+  if (q) query.set("q", q);
+  // The active filters too. `read` is whitelisted; `source` is re-validated
+  // against the table by the page, so a bogus value just shows everything.
+  const read = String(formData.get("read") ?? "");
+  if (read === "read" || read === "unread") query.set("read", read);
+  const source = String(formData.get("source") ?? "").slice(0, 120);
+  if (source) query.set("source", source);
+  if (Number.isFinite(page) && page > 1) query.set("page", String(page));
+  const search = query.toString();
+  return search ? `&${search}` : "";
 }
 
 export async function toggleEnquiryReadAction(formData: FormData): Promise<void> {
