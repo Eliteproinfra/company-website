@@ -26,6 +26,7 @@ import type {
   PropertyDetail,
   PropertyDeveloper,
 } from "@/lib/data/propertyDetails";
+import { propertySeo } from "@/lib/data/propertySeo";
 import { videoEmbedUrl } from "@/lib/video";
 
 /** Prerenders every listing that exists at build time. A listing added in the
@@ -44,58 +45,10 @@ export async function generateMetadata({
   const property = await getPropertyBySlug(slug);
   if (!property) return { title: "Property Not Found" };
 
-  const seoOverrides: Record<
-    string,
-    {
-      title: string;
-      description: string;
-      keywords?: string[];
-      canonical: string;
-      ogTitle: string;
-      ogDescription: string;
-      ogImageAlt: string;
-    }
-  > = {
-    "DLF-The-Dahlias-DLF-Phase-5-Gurugram": {
-      title: "DLF The Dahlias Gurgaon | Luxury 4 & 5 BHK Homes",
-      description:
-        "Explore DLF The Dahlias in Sector 54, Gurgaon. Discover ultra-luxury 4 & 5 BHK residences and penthouses in DLF Phase 5. Enquire for price and availability!",
-      keywords: [
-        "DLF The Dahlias Gurgaon",
-        "DLF The Dahlias Sector 54",
-        "DLF The Dahlias DLF Phase 5",
-        "DLF The Dahlias Golf Course Road",
-        "DLF The Dahlias price",
-        "DLF The Dahlias apartments",
-        "DLF The Dahlias 4 BHK",
-        "DLF The Dahlias 5 BHK",
-        "DLF The Dahlias penthouse",
-        "Luxury apartments in Gurgaon",
-        "Ultra luxury apartments in Gurgaon",
-        "Luxury apartments in Sector 54 Gurgaon",
-        "Premium apartments in DLF Phase 5",
-        "Luxury homes on Golf Course Road Gurgaon",
-      ],
-      canonical: "https://eliteproinfra.com/properties/DLF-The-Dahlias-DLF-Phase-5-Gurugram",
-      ogTitle: "DLF The Dahlias Gurgaon | Luxury 4 & 5 BHK Homes",
-      ogDescription:
-        "Discover DLF The Dahlias, an ultra-luxury residential development in Sector 54, DLF Phase 5, Gurugram. Explore premium residences and enquire for exclusive property details.",
-      ogImageAlt: "DLF The Dahlias luxury residences in Sector 54 Gurgaon",
-    },
-    "ELIE-SAAB-Residences-Sector-98-Noida": {
-      title: "ELIE SAAB Residences Noida | Luxury 3 & 4 BHK Homes",
-      description:
-        "Explore ELIE SAAB Residences in Sector 98, Noida. Discover luxury 3 & 4 BHK branded residences by Smartworld. Enquire for project details, floor plans and availability.",
-      canonical:
-        "https://eliteproinfra.com/properties/ELIE-SAAB-Residences-Sector-98-Noida",
-      ogTitle: "ELIE SAAB Residences Noida | Luxury 3 & 4 BHK Homes",
-      ogDescription:
-        "Discover ELIE SAAB Residences in Sector 98, Noida — a luxury branded residential collaboration by Smartworld and ELIE SAAB. Explore 3 & 4 bedroom residences.",
-      ogImageAlt: "ELIE SAAB Residences luxury apartments in Sector 98, Noida",
-    },
-  };
-
-  const seo = seoOverrides[property.slug];
+  const seo = propertySeo[property.slug];
+  const canonical = seo
+    ? `https://eliteproinfra.com/properties/${property.slug}`
+    : `/properties/${property.slug}`;
 
   const description =
     seo?.description ||
@@ -108,13 +61,13 @@ export async function generateMetadata({
     keywords: seo?.keywords,
     authors: seo ? [{ name: "Elite Pro Infra" }] : undefined,
     robots: seo ? "index, follow, max-image-preview:large" : undefined,
-    alternates: { canonical: seo?.canonical ?? `/properties/${property.slug}` },
+    alternates: { canonical },
     openGraph: {
       type: "website",
       locale: seo ? "en_IN" : undefined,
       siteName: seo ? "Elite Pro Infra" : undefined,
-      url: seo?.canonical,
-      title: seo?.ogTitle ?? property.title,
+      url: seo ? canonical : undefined,
+      title: seo?.title ?? property.title,
       description: seo?.ogDescription ?? description,
       images: property.images.length
         ? [{ url: property.images[0], alt: seo?.ogImageAlt ?? property.title }]
