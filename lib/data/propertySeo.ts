@@ -87,4 +87,44 @@ export const propertySeo: Record<string, PropertySeo> = {
     ogDescription:
       "Explore Westin Residences in Sector 103, Gurugram. Discover premium 3 & 4 BHK branded residences by Whiteland Corporation, featuring hotel-inspired hospitality, wellness facilities and world-class amenities. Enquire for exclusive property details!",
   },
+  "DLF-The-Camellias": {
+    title: "DLF The Camellias Gurgaon | Luxury 4 & 5 BHK Homes",
+    description:
+      "Discover DLF The Camellias in Sector 42, Gurgaon. Explore ultra-luxury 4 & 5 BHK apartments and exclusive penthouses on Golf Course Road.",
+    keywords:
+      "DLF The Camellias Gurgaon, DLF The Camellias Sector 42, DLF The Camellias DLF Phase 5, DLF The Camellias Golf Course Road, DLF The Camellias price, DLF The Camellias 4 BHK, DLF The Camellias 5 BHK, DLF The Camellias penthouse, luxury apartments in Gurgaon, ultra luxury apartments in Gurugram, ready to move luxury apartments Gurgaon, premium residences Golf Course Road",
+    ogDescription:
+      "Explore ultra-luxury 4 & 5 BHK apartments and exclusive penthouses at DLF The Camellias, Sector 42, DLF Phase 5, Golf Course Road, Gurgaon. Enquire for property details and availability.",
+    ogImageAlt: "DLF The Camellias ultra-luxury residences in Sector 42, Gurgaon",
+  },
+  "Franck-Muller-Residences-Sector-43": {
+    title: "Franck Muller Residences Gurgaon | Luxury 4 & 5 BHK Homes",
+    description:
+      "Explore Franck Muller Residences in Sector 43, Gurgaon. Discover ultra-luxury 4 & 5 BHK branded residences by M3M in collaboration with Franck Muller.",
+    keywords:
+      "Franck Muller Residences Gurgaon, Franck Muller Residences Sector 43, M3M Franck Muller Residences, Franck Muller Residences Golf Course Road, Franck Muller Residences price, Franck Muller 4 BHK apartments, Franck Muller 5 BHK apartments, M3M luxury residences Gurgaon, branded residences in Gurgaon, ultra luxury apartments in Gurugram, luxury apartments Sector 43 Gurgaon",
+    ogDescription:
+      "Discover Franck Muller Residences in Sector 43, Golf Course Road, Gurugram. Explore ultra-luxury branded 4 & 5 BHK residences by M3M in collaboration with Franck Muller.",
+    ogImageAlt: "Franck Muller Residences luxury apartments in Sector 43, Gurgaon",
+  },
+  "Max-Estate-59": {
+    title: "Max Estate 59 Gurgaon | Luxury 4 & 5 BHK Residences",
+    description:
+      "Explore Max Estate in Sector 59, Gurgaon. Discover premium 4 & 5 BHK residences on Golf Course Extension Road, designed for luxury, privacy and wellness.",
+    keywords:
+      "Max Estate 59 Gurgaon, Max Estates Sector 59, Max Estate Sector 59 Gurgaon, Max Estates 59 Gurugram, Max Estate 59 price, Max Estate 59 floor plan, Max Estates Golf Course Extension Road, luxury apartments in Sector 59 Gurgaon, ultra luxury residences in Gurugram, premium residential projects in Gurgaon, upcoming projects in Sector 59 Gurgaon",
+    ogDescription:
+      "Discover Max Estate 59 in Sector 59, Gurugram. Explore premium luxury residences on Golf Course Extension Road, featuring spacious homes, privacy-focused design and wellness amenities.",
+    ogImageAlt: "Max Estate 59 luxury residences in Sector 59, Gurugram",
+  },
+  "oberoi-360-north-gurgaon": {
+    title: "OBEROI 360 North Gurgaon | Luxury 4 & 5 BHK Residences",
+    description:
+      "Explore OBEROI 360 North in Sector 58, Gurgaon. Discover ultra-luxury 4 & 5 BHK residences by Oberoi Realty on Golf Course Extension Road.",
+    keywords:
+      "Oberoi 360 North Gurgaon, Oberoi Three Sixty North, Oberoi Realty Gurgaon, Oberoi 360 North Sector 58, Oberoi 360 North price, Oberoi 360 North floor plan, Oberoi 360 North 4 BHK, Oberoi 360 North 5 BHK, Oberoi Realty Sector 58 Gurgaon, luxury apartments in Sector 58 Gurgaon, ultra luxury residences in Gurugram, premium apartments Golf Course Extension Road, Oberoi Realty new project Gurgaon",
+    ogDescription:
+      "Discover OBEROI 360 North by Oberoi Realty in Sector 58, Gurugram. Explore premium 4 & 5 BHK residences on Golf Course Extension Road with exclusive luxury amenities.",
+    ogImageAlt: "OBEROI 360 North luxury residences in Sector 58, Gurgaon",
+  },
 };
