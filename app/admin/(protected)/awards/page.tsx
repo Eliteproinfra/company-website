@@ -7,6 +7,7 @@ import {
 } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import AdminSearch from "@/components/admin/AdminSearch";
+import DeleteButton from "@/components/admin/DeleteButton";
 import { matchesSearch, matchesStatus, readFilter, readSearchQuery } from "@/lib/admin-search";
 import { ImageField } from "@/components/admin/ImageField";
 import { adminInputClass, TextField } from "@/components/admin/FormField";
@@ -248,12 +249,7 @@ export default async function AdminAwardsPage({
 
                 <form action={deleteAwardAction} className="mt-2">
                   <input type="hidden" name="id" value={row.id} />
-                  <button
-                    type="submit"
-                    className="w-full rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-                  >
-                    Delete
-                  </button>
+                  <DeleteButton name="This award" className="w-full px-3 py-1.5" />
                 </form>
               </div>
             );

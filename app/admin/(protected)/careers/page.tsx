@@ -3,6 +3,7 @@ import { listJobs } from "@/lib/db/queries";
 import { deleteJobAction, setJobVisibilityAction } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import AdminSearch from "@/components/admin/AdminSearch";
+import DeleteButton from "@/components/admin/DeleteButton";
 import {
   PUBLISH_STATUS_OPTIONS,
   distinctOptions,
@@ -178,12 +179,7 @@ export default async function AdminCareersPage({
                 </Link>
                 <form action={deleteJobAction}>
                   <input type="hidden" name="id" value={row.id} />
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50"
-                  >
-                    Delete listing
-                  </button>
+                  <DeleteButton name={row.title} label="Delete listing" className="px-4 py-2" />
                 </form>
               </div>
             </div>

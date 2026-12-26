@@ -3,6 +3,7 @@ import { listDevelopers } from "@/lib/db/queries";
 import { deleteDeveloperAction } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import AdminSearch from "@/components/admin/AdminSearch";
+import DeleteButton from "@/components/admin/DeleteButton";
 import { matchesSearch, readFilter, readSearchQuery } from "@/lib/admin-search";
 
 export const metadata = { title: "Developers" };
@@ -140,12 +141,7 @@ export default async function AdminDevelopersPage({
                       ) : (
                         <form action={deleteDeveloperAction}>
                           <input type="hidden" name="id" value={row.id} />
-                          <button
-                            type="submit"
-                            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-                          >
-                            Delete
-                          </button>
+                          <DeleteButton name={row.name} />
                         </form>
                       )}
                     </div>

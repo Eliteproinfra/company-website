@@ -3,6 +3,7 @@ import { listProperties } from "@/lib/db/queries";
 import { deletePropertyAction } from "./actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import AdminSearch from "@/components/admin/AdminSearch";
+import DeleteButton from "@/components/admin/DeleteButton";
 import {
   PUBLISH_STATUS_OPTIONS,
   distinctOptions,
@@ -153,12 +154,7 @@ export default async function AdminPropertiesPage({
                       </Link>
                       <form action={deletePropertyAction}>
                         <input type="hidden" name="id" value={row.id} />
-                        <button
-                          type="submit"
-                          className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
+                        <DeleteButton name={row.title} />
                       </form>
                     </div>
                   </td>

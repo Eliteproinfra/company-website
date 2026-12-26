@@ -4,6 +4,7 @@ import { deleteArticleAction } from "./actions";
 import { KINDS, KIND_BASE, KIND_LABEL, normalizeKind } from "./kinds";
 import AdminNotice from "@/components/admin/AdminNotice";
 import AdminSearch from "@/components/admin/AdminSearch";
+import DeleteButton from "@/components/admin/DeleteButton";
 import {
   PUBLISH_STATUS_OPTIONS,
   distinctOptions,
@@ -179,12 +180,7 @@ export default async function AdminArticlesPage({
                       <form action={deleteArticleAction}>
                         <input type="hidden" name="id" value={row.id} />
                         <input type="hidden" name="kind" value={kind} />
-                        <button
-                          type="submit"
-                          className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
+                        <DeleteButton name={row.title} />
                       </form>
                     </div>
                   </td>
