@@ -26,7 +26,7 @@ import type {
   PropertyDetail,
   PropertyDeveloper,
 } from "@/lib/data/propertyDetails";
-import { propertySeo } from "@/lib/data/propertySeo";
+import { resolvePropertySeo } from "@/lib/data/propertySeo";
 import { videoEmbedUrl } from "@/lib/video";
 
 /** Prerenders every listing that exists at build time. A listing added in the
@@ -45,7 +45,7 @@ export async function generateMetadata({
   const property = await getPropertyBySlug(slug);
   if (!property) return { title: "Property Not Found" };
 
-  const seo = propertySeo[property.slug];
+  const seo = resolvePropertySeo(property.slug, property.seo);
   const canonical = seo
     ? `https://eliteproinfra.com/properties/${property.slug}`
     : `/properties/${property.slug}`;
@@ -56,7 +56,7 @@ export async function generateMetadata({
     `${property.title} — ${property.category} project in ${property.location}. Price ${property.price}. Get floor plans, pricing and site-visit assistance from ElitePro Infra.`;
 
   return {
-    title: seo ? { absolute: seo.title } : property.title,
+    title: seo?.title ? { absolute: seo.title } : property.title,
     description,
     keywords: seo?.keywords,
     authors: seo ? [{ name: "Elite Pro Infra" }] : undefined,

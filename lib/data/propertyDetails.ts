@@ -1,3 +1,4 @@
+import type { PropertySeo } from "@/lib/data/propertySeo";
 import type { PropertyBadgeVariant } from "@/lib/types";
 
 export type PropertySpec = { label: string; value: string };
@@ -105,6 +106,8 @@ export type PropertyDetail = {
   priceTrends?: PropertyPriceTrend[];
   /** "Featured on the homepage" — pins the listing to the front of its city tab. */
   isFeatured?: boolean;
+  /** As stored by the admin — read it through resolvePropertySeo. */
+  seo?: PropertySeo;
 };
 
 // Mirrors the live property-detail pages on eliteproinfra.com, newest listing

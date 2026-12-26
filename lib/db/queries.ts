@@ -26,6 +26,7 @@ import type {
   PropertySpec,
   PropertyVideo,
 } from "@/lib/data/propertyDetails";
+import type { PropertySeo } from "@/lib/data/propertySeo";
 
 export type ArticleKind = "press" | "blog" | "news";
 
@@ -75,6 +76,7 @@ export type PropertyRow = {
   videos: unknown;
   reviews: unknown;
   price_trends: unknown;
+  seo: unknown;
   is_featured: number;
   is_published: number;
   sort_order: number;
@@ -98,6 +100,7 @@ export type PropertyRecord = Omit<
   | "videos"
   | "reviews"
   | "price_trends"
+  | "seo"
 > & {
   images: string[];
   specs: PropertySpec[];
@@ -114,12 +117,14 @@ export type PropertyRecord = Omit<
   videos: PropertyVideo[];
   reviews: PropertyReview[];
   priceTrends: PropertyPriceTrend[];
+  /** NULL until the listing is first saved with the SEO section present. */
+  seo: PropertySeo | null;
 };
 
 const PROPERTY_COLUMNS = `id, slug, title, category, badge_variant, badge_text, location,
   price, price_note, beds, area, description, map_url, images, specs, amenities, faqs,
   experts, related_ids, developer, developer_id, key_facts, furnishings, floor_plans,
-  nearby, project_info, videos, reviews, price_trends, is_featured, is_published,
+  nearby, project_info, videos, reviews, price_trends, seo, is_featured, is_published,
   sort_order, updated_at`;
 
 function toPropertyRecord(row: PropertyRow): PropertyRecord {
@@ -140,6 +145,7 @@ function toPropertyRecord(row: PropertyRow): PropertyRecord {
     videos: asJson(row.videos, [] as PropertyRecord["videos"]),
     reviews: asJson(row.reviews, [] as PropertyRecord["reviews"]),
     priceTrends: asJson(row.price_trends, [] as PropertyRecord["priceTrends"]),
+    seo: asJson<PropertyRecord["seo"]>(row.seo, null),
   };
 }
 
@@ -197,6 +203,7 @@ export type PropertyInput = {
   videos: PropertyRecord["videos"];
   reviews: PropertyRecord["reviews"];
   priceTrends: PropertyRecord["priceTrends"];
+  seo: PropertySeo;
   isFeatured: boolean;
   isPublished: boolean;
   sortOrder: number;
@@ -234,6 +241,7 @@ function propertyParams(input: PropertyInput, slug: string): SqlParam[] {
     JSON.stringify(input.videos ?? []),
     JSON.stringify(input.reviews ?? []),
     JSON.stringify(input.priceTrends ?? []),
+    JSON.stringify(input.seo),
     input.isFeatured ? 1 : 0,
     input.isPublished ? 1 : 0,
     input.sortOrder,
@@ -249,9 +257,9 @@ export async function createProperty(input: PropertyInput): Promise<{ id: number
       (slug, title, category, badge_variant, badge_text, location, price, price_note,
        beds, area, description, map_url, images, specs, amenities, faqs, experts,
        related_ids, developer, developer_id, key_facts, furnishings, floor_plans,
-       nearby, project_info, videos, reviews, price_trends, is_featured, is_published,
+       nearby, project_info, videos, reviews, price_trends, seo, is_featured, is_published,
        sort_order)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     propertyParams(input, slug)
   );
   return { id: insertId, slug };
@@ -266,7 +274,7 @@ export async function updateProperty(id: number, input: PropertyInput): Promise<
        price_note=?, beds=?, area=?, description=?, map_url=?, images=?, specs=?,
        amenities=?, faqs=?, experts=?, related_ids=?, developer=?, developer_id=?,
        key_facts=?, furnishings=?, floor_plans=?, nearby=?, project_info=?, videos=?, reviews=?,
-       price_trends=?, is_featured=?, is_published=?, sort_order=?
+       price_trends=?, seo=?, is_featured=?, is_published=?, sort_order=?
      WHERE id=?`,
     [...propertyParams(input, slug), id]
   );

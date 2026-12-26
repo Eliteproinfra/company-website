@@ -76,6 +76,9 @@ CREATE TABLE IF NOT EXISTS properties (
   videos        JSON         NULL,
   reviews       JSON         NULL,
   price_trends  JSON         NULL,
+  -- Meta title, description, keywords and social text. NULL = never saved, so
+  -- the built-in entry in lib/data/propertySeo.ts (if any) still applies.
+  seo           JSON         NULL,
   is_featured   TINYINT(1)   NOT NULL DEFAULT 0,
   is_published  TINYINT(1)   NOT NULL DEFAULT 1,
   sort_order    INT          NOT NULL DEFAULT 0,
@@ -309,6 +312,14 @@ SET @m := (
    WHERE wanted.name NOT IN (SELECT COLUMN_NAME FROM information_schema.COLUMNS
                               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'properties')
 );
+PREPARE stmt FROM @m;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- The admin's "SEO / Meta tags" section, added after the columns above.
+SET @m := IF((SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'properties' AND COLUMN_NAME = 'seo') = 0,
+  'ALTER TABLE properties ADD COLUMN seo JSON NULL', 'DO 0');
 PREPARE stmt FROM @m;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;

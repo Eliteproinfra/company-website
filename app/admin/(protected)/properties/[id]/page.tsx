@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories } from "@/lib/data/categories";
 import { nearbyCategoryNames } from "@/lib/data/nearbyCategories";
+import { resolvePropertySeo } from "@/lib/data/propertySeo";
 import { getPropertyById, listDevelopers } from "@/lib/db/queries";
 import { savePropertyAction } from "../actions";
 import AdminNotice from "@/components/admin/AdminNotice";
@@ -9,6 +10,7 @@ import AmenityField from "@/components/admin/AmenityField";
 import EditorForm from "@/components/admin/EditorForm";
 import { ImageListField } from "@/components/admin/ImageField";
 import RepeaterField from "@/components/admin/RepeaterField";
+import SeoFields from "@/components/admin/SeoFields";
 import {
   CheckboxField,
   SelectField,
@@ -153,7 +155,7 @@ export default async function PropertyEditorPage({
               label="Description"
               rows={8}
               defaultValue={property?.description ?? ""}
-              hint="Plain prose about the project. The page prints it as one paragraph, so HTML tags and blank lines will not show. Also used as the Google search description, so lead with the strongest sentence."
+              hint="Plain prose about the project. The page prints it as one paragraph, so HTML tags and blank lines will not show. Also used as the Google search description unless you write one under SEO / Meta tags, so lead with the strongest sentence."
             />
           </div>
         </section>
@@ -423,6 +425,18 @@ export default async function PropertyEditorPage({
                 ? "Not in the list? Add it under Developers (opens in a new tab), then reload this page — save your work here first. “No developer” hides the box."
                 : "No developers yet. Add them under Developers first (opens in a new tab), then reload this page."
             }
+          />
+        </section>
+
+        <section className="rounded-xl border border-neutral-200 bg-white p-6">
+          <h2 className="font-bold text-dark-black">SEO / Meta tags</h2>
+          <p className="mb-4 mt-1 text-xs text-neutral-500">
+            What Google and link previews show for this page. The canonical link, robots, author
+            and page address tags are added automatically.
+          </p>
+          <SeoFields
+            slug={property?.slug}
+            defaultValue={property ? resolvePropertySeo(property.slug, property.seo) : undefined}
           />
         </section>
 

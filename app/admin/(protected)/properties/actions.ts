@@ -78,6 +78,11 @@ function str(form: FormData, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** A meta tag is one line, so breaks typed into its textarea become spaces. */
+function line(form: FormData, key: string): string {
+  return str(form, key).replace(/\s+/g, " ");
+}
+
 function readPropertyInput(form: FormData): PropertyInput {
   const rawVariant = str(form, "badgeVariant") as PropertyBadgeVariant;
   const badgeVariant = BADGE_VARIANTS.includes(rawVariant) ? rawVariant : "residential";
@@ -118,6 +123,15 @@ function readPropertyInput(form: FormData): PropertyInput {
     videos: parseJsonArray(form.get("videos"), "Videos"),
     reviews: parseJsonArray(form.get("reviews"), "Reviews"),
     priceTrends: parseJsonArray(form.get("priceTrends"), "Price trends"),
+    // Always an object, even when blank: NULL would bring back the built-in
+    // entry the admin just cleared (see resolvePropertySeo).
+    seo: {
+      title: line(form, "seoTitle"),
+      description: line(form, "seoDescription"),
+      keywords: line(form, "seoKeywords"),
+      ogDescription: line(form, "seoOgDescription"),
+      ogImageAlt: line(form, "seoOgImageAlt"),
+    },
     // Stored as one object or not at all, like `developer`: the whole "About
     // the project" box is hidden when every field of it is blank, and writing
     // {} instead of null would make the empty box render.

@@ -68,6 +68,7 @@ function toDetail(record: PropertyRecord): PropertyDetail {
     videos: record.videos,
     reviews: record.reviews,
     priceTrends: record.priceTrends,
+    seo: record.seo ?? undefined,
   };
 }
 

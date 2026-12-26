@@ -1,15 +1,39 @@
-/** Hand-written search metadata for individual listings. */
+/**
+ * Hand-written search metadata for a listing. Every field is optional: the page
+ * falls back to the listing's own title and description for whatever is missing.
+ */
 export type PropertySeo = {
   /** Used verbatim for both <title> and og:title (no site-name suffix). */
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   keywords?: string;
-  ogDescription: string;
+  /** Falls back to the meta description. */
+  ogDescription?: string;
   /** Falls back to the listing title. */
   ogImageAlt?: string;
 };
 
 /**
+ * What a listing's metadata should be, given what the admin has stored for it.
+ *
+ * NULL means the listing has not been saved since the SEO section was added, so
+ * the entry below still applies. Once saved, the stored object wins even when
+ * every field is blank — otherwise clearing the fields would bring the old text
+ * back. Returns undefined when there is nothing hand-written to use.
+ */
+export function resolvePropertySeo(
+  slug: string,
+  stored: PropertySeo | null | undefined
+): PropertySeo | undefined {
+  if (!stored) return propertySeo[slug];
+  const filled = Object.entries(stored).filter(([, value]) => value);
+  return filled.length ? (Object.fromEntries(filled) as PropertySeo) : undefined;
+}
+
+/**
+ * Starting values for listings whose SEO predates the admin's "SEO / Meta tags"
+ * section. New metadata belongs in the admin, not here.
+ *
  * Keyed by the exact stored slug, capitalisation included. Changing a listing's
  * slug in the admin means renaming its key here, or it silently reverts to the
  * metadata generated from the listing itself.
@@ -156,5 +180,35 @@ export const propertySeo: Record<string, PropertySeo> = {
     ogDescription:
       "Explore M3M BRABUS Residences in Sector 58, Gurugram. Discover ultra-luxury branded 4 & 5 BHK residences on Golf Course Extension Road, inspired by the distinctive BRABUS design philosophy.",
     ogImageAlt: "M3M BRABUS branded luxury residences in Sector 58, Gurugram",
+  },
+  "dlf-the-grove": {
+    title: "DLF The Grove Gurgaon | Luxury Residences",
+    description:
+      "Explore DLF The Grove in Sector 54, Gurgaon. Discover premium low-rise luxury homes in DLF Phase 5. Enquire for price, floor plans and availability.",
+    keywords:
+      "DLF The Grove Gurgaon, DLF The Grove Sector 54, DLF The Grove price, DLF The Grove floor plan, DLF Phase 5 luxury homes, low-rise luxury residences Gurgaon, luxury properties in Gurgaon",
+    ogDescription:
+      "Explore DLF The Grove in Sector 54, Gurgaon. Discover premium low-rise luxury homes in DLF Phase 5. Enquire for price, floor plans and availability.",
+    ogImageAlt: "DLF The Grove luxury residences in Gurgaon",
+  },
+  "godrej-vrikshya": {
+    title: "Godrej Vrikshya Gurgaon | Luxury 3 & 4 BHK Apartments",
+    description:
+      "Explore Godrej Vrikshya in Sector 103, Gurgaon. Discover luxury 3 & 4 BHK homes near Dwarka Expressway with resort-style amenities. Enquire today!",
+    keywords:
+      "Godrej Vrikshya Gurgaon, Godrej Vrikshya Sector 103, Godrej Vrikshya price, Godrej Vrikshya floor plan, Godrej Vrikshya 3 BHK, Godrej Vrikshya 4 BHK, luxury apartments in Gurgaon, Sector 103 properties, Dwarka Expressway residential projects, Godrej Properties Gurgaon",
+    ogDescription:
+      "Explore Godrej Vrikshya in Sector 103, Gurgaon. Discover luxury 3 & 4 BHK homes near Dwarka Expressway with resort-style amenities. Enquire today!",
+    ogImageAlt: "Godrej Vrikshya luxury residences in Sector 103 Gurgaon",
+  },
+  "DLF-The-Aralias-Sector-42-Gurgaon": {
+    title: "DLF The Aralias Gurgaon | Luxury 4 BHK Residences",
+    description:
+      "Explore DLF The Aralias in Sector 42, Gurgaon. Discover luxury 4 BHK residences and penthouses on Golf Course Road. Enquire for details today!",
+    keywords:
+      "DLF The Aralias Gurgaon, DLF The Aralias Sector 42, DLF Aralias price, DLF Aralias floor plan, DLF Aralias 4 BHK, DLF Aralias penthouse, luxury apartments in Gurgaon, Golf Course Road luxury homes, DLF Phase 5 properties, ultra luxury residences Gurgaon",
+    ogDescription:
+      "Explore DLF The Aralias in Sector 42, Gurgaon. Discover luxury 4 BHK residences and penthouses on Golf Course Road. Enquire for details today!",
+    ogImageAlt: "DLF The Aralias luxury residences in Sector 42 Gurgaon",
   },
 };
