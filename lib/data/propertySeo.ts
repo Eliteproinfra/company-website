@@ -127,4 +127,34 @@ export const propertySeo: Record<string, PropertySeo> = {
       "Discover OBEROI 360 North by Oberoi Realty in Sector 58, Gurugram. Explore premium 4 & 5 BHK residences on Golf Course Extension Road with exclusive luxury amenities.",
     ogImageAlt: "OBEROI 360 North luxury residences in Sector 58, Gurgaon",
   },
+  "dlf-hamilton-court": {
+    title: "DLF Hamilton Court Gurgaon | Luxury 3, 4 & 5 BHK Homes",
+    description:
+      "Explore DLF Hamilton Court in Sector 28, Gurgaon. Discover spacious 3, 4 & 5 BHK ready-to-move apartments in DLF Phase 4, near Golf Course Road. Enquire now!",
+    keywords:
+      "DLF Hamilton Court Gurgaon, DLF Hamilton Court Sector 28, DLF Hamilton Court DLF Phase 4, DLF Hamilton Court price, DLF Hamilton Court floor plan, DLF Hamilton Court 3 BHK, DLF Hamilton Court 4 BHK, DLF Hamilton Court 5 BHK, DLF Hamilton Court ready to move, DLF apartments in Gurgaon, luxury apartments in Sector 28 Gurgaon, premium homes in DLF Phase 4, apartments near Golf Course Road Gurgaon",
+    ogDescription:
+      "Discover DLF Hamilton Court in DLF Phase 4, Sector 28, Gurugram. Explore spacious 3, 4 & 5 BHK ready-to-move residences near Golf Course Road.",
+    ogImageAlt: "DLF Hamilton Court residential apartments in Sector 28, Gurgaon",
+  },
+  "Elan-The-Emperor-Luxe-Sector-106-Gurugram": {
+    title: "Elan Emperor Luxe Gurgaon | Luxury 4 & 5 BHK Residences",
+    description:
+      "Explore Elan Emperor Luxe in Sector 106, Gurgaon. Discover exclusive 4 & 5 BHK luxury residences on Dwarka Expressway with spacious layouts and premium living.",
+    keywords:
+      "Elan Emperor Luxe Gurgaon, Elan Emperor Luxe Sector 106, Elan Emperor Luxe Dwarka Expressway, Elan Emperor Luxe price, Elan Emperor Luxe floor plan, Elan Emperor Luxe 4 BHK, Elan Emperor Luxe 5 BHK, Elan Emperor Luxe apartments, Elan Group luxury residences Gurgaon, luxury apartments in Sector 106 Gurgaon, ultra luxury apartments Dwarka Expressway, premium residences in Gurugram, branded luxury residences Gurgaon",
+    ogDescription:
+      "Discover Elan Emperor Luxe in Sector 106, Gurugram. Explore exclusive 4 & 5 BHK luxury residences on Dwarka Expressway, featuring spacious layouts and an exclusive lifestyle.",
+    ogImageAlt: "Elan Emperor Luxe luxury residences in Sector 106, Gurugram",
+  },
+  "m3m-brabus-sector-58-gurgaon": {
+    title: "M3M BRABUS Residences Gurgaon | Luxury 4 & 5 BHK Homes",
+    description:
+      "Discover M3M BRABUS Residences in Sector 58, Gurgaon. Explore ultra-luxury 4 & 5 BHK branded residences on Golf Course Extension Road.",
+    keywords:
+      "M3M BRABUS Residences Gurgaon, M3M BRABUS Sector 58, M3M BRABUS Gurgaon, M3M BRABUS Golf Course Extension Road, M3M BRABUS price, M3M BRABUS floor plan, M3M BRABUS 4 BHK, M3M BRABUS 5 BHK, BRABUS branded residences Gurgaon, M3M luxury apartments Sector 58, ultra luxury apartments in Gurgaon, branded residences in Gurugram, luxury homes Golf Course Extension Road",
+    ogDescription:
+      "Explore M3M BRABUS Residences in Sector 58, Gurugram. Discover ultra-luxury branded 4 & 5 BHK residences on Golf Course Extension Road, inspired by the distinctive BRABUS design philosophy.",
+    ogImageAlt: "M3M BRABUS branded luxury residences in Sector 58, Gurugram",
+  },
 };
